@@ -2,7 +2,8 @@ use super::*;
 
 #[test]
 fn classes_aliases_and_modifiers() {
-    let css = r#".bx-one:before,.bxs-alias:before{content:"\e901"}.bxl-two:before{content:"\ea02"}"#;
+    let css =
+        r#".bx-one:before,.bxs-alias:before{content:"\e901"}.bxl-two:before{content:"\ea02"}"#;
     let html = r#"<i class = "bx bx-one bx-rotate-90"></i><b class='bxs-alias bx-flip-horizontal'>bx-unused</b>"#;
     let js = "node.classList.add('bxl-two');";
     assert_eq!(points(css, html, js).unwrap(), "e901,ea02");

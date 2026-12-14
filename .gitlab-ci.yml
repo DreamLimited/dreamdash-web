@@ -16,7 +16,7 @@ check:local-refs:
       bash scripts/check-new-missing-refs.sh "$base"
 
 check:boxicons:
-  image: rust:1.91-trixie
+  image: rust:1.99.1-trixie@sha256:4c4c8ec55be09785e6d6ac45ea9853525a73c15db74009100ac08952e773dfb8
   rules:
     - changes:
         - scripts/*boxicons*
