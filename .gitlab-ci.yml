@@ -14,3 +14,27 @@ check:local-refs:
     - |
       if [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ]; then base=$CI_MERGE_REQUEST_DIFF_BASE_SHA; else base=$(git rev-parse HEAD^1); fi
       bash scripts/check-new-missing-refs.sh "$base"
+
+check:boxicons:
+  image: rust:1.91-trixie
+  rules:
+    - changes:
+        - scripts/*boxicons*
+        - assets/fonts/boxicons.*
+        - assets/css/boxicons.min.css
+        - assets/js/main.js
+        - "*.html"
+        - .gitlab-ci.yml
+  script:
+    - rustc --edition=2024 --test scripts/subset-boxicons.rs -o /tmp/icon-tests
+    - /tmp/icon-tests
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends libharfbuzz-bin woff2 fontconfig
+    - rustc --edition=2024 -O scripts/subset-boxicons.rs -o /tmp/subset-boxicons
+    - cp assets/fonts/boxicons.woff2 /tmp/shipped.woff2
+    - /tmp/subset-boxicons
+    - fc-query --format='%{charset}' /tmp/shipped.woff2 > /tmp/shipped.charset
+    - fc-query --format='%{charset}' assets/fonts/boxicons.woff2 > /tmp/generated.charset
+    - test -s /tmp/generated.charset
+    - diff -u /tmp/shipped.charset /tmp/generated.charset
+    - wc -c /tmp/shipped.woff2 assets/fonts/boxicons.woff2
