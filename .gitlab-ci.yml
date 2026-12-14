@@ -28,8 +28,18 @@ check:boxicons:
   script:
     - rustc --edition=2024 --test scripts/subset-boxicons.rs -o /tmp/icon-tests
     - /tmp/icon-tests
-    - apt-get update -qq
-    - apt-get install -y --no-install-recommends libharfbuzz-bin woff2 fontconfig
+    - |
+      # The runner is unprivileged. Resolve dependencies from signed indexes
+      # and unpack them for this job only, without running package installers.
+      tools=$(mktemp -d)
+      mkdir -p "$tools/lists/partial" "$tools/archives/partial"
+      apt-get -o Dir::State::lists="$tools/lists" -o Dir::Cache="$tools" update -qq
+      apt-get -o Dir::State::lists="$tools/lists" -o Dir::Cache="$tools" \
+        -o Debug::NoLocking=true --download-only --no-install-recommends -y \
+        install libharfbuzz-bin woff2 fontconfig
+      for deb in "$tools"/archives/*.deb; do dpkg-deb -x "$deb" "$tools"; done
+      export PATH="$tools/usr/bin:$PATH"
+      export LD_LIBRARY_PATH="$tools/usr/lib/$(gcc -dumpmachine)"
     - rustc --edition=2024 -O scripts/subset-boxicons.rs -o /tmp/subset-boxicons
     - cp assets/fonts/boxicons.woff2 /tmp/shipped.woff2
     - /tmp/subset-boxicons
