@@ -14,3 +14,37 @@ check:local-refs:
     - |
       if [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ]; then base=$CI_MERGE_REQUEST_DIFF_BASE_SHA; else base=$(git rev-parse HEAD^1); fi
       bash scripts/check-new-missing-refs.sh "$base"
+
+check:boxicons:
+  image: rust:1.99.1-trixie@sha256:4c4c8ec55be09785e6d6ac45ea9853525a73c15db74009100ac08952e773dfb8
+  rules:
+    - changes:
+        - scripts/*boxicons*
+        - assets/fonts/boxicons.*
+        - assets/css/boxicons.min.css
+        - assets/js/main.js
+        - "*.html"
+        - .gitlab-ci.yml
+  script:
+    - rustc --edition=2024 --test scripts/subset-boxicons.rs -o /tmp/icon-tests
+    - /tmp/icon-tests
+    - |
+      # The runner is unprivileged. Resolve dependencies from signed indexes
+      # and unpack them for this job only, without running package installers.
+      tools=$(mktemp -d)
+      mkdir -p "$tools/lists/partial" "$tools/archives/partial"
+      apt-get -o Dir::State::lists="$tools/lists" -o Dir::Cache="$tools" update -qq
+      apt-get -o Dir::State::lists="$tools/lists" -o Dir::Cache="$tools" \
+        -o Debug::NoLocking=true --download-only --no-install-recommends -y \
+        install libharfbuzz-bin woff2 fontconfig
+      for deb in "$tools"/archives/*.deb; do dpkg-deb -x "$deb" "$tools"; done
+      export PATH="$tools/usr/bin:$PATH"
+      export LD_LIBRARY_PATH="$tools/usr/lib/$(gcc -dumpmachine)"
+    - rustc --edition=2024 -O scripts/subset-boxicons.rs -o /tmp/subset-boxicons
+    - cp assets/fonts/boxicons.woff2 /tmp/shipped.woff2
+    - /tmp/subset-boxicons
+    - fc-query --format='%{charset}' /tmp/shipped.woff2 > /tmp/shipped.charset
+    - fc-query --format='%{charset}' assets/fonts/boxicons.woff2 > /tmp/generated.charset
+    - test -s /tmp/generated.charset
+    - diff -u /tmp/shipped.charset /tmp/generated.charset
+    - wc -c /tmp/shipped.woff2 assets/fonts/boxicons.woff2
