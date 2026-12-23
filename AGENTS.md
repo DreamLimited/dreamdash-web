@@ -3,7 +3,7 @@
 ## Boundaries
 
 - `dreamdash.org`: public product marketing, documentation entry points, pricing, and conversion.
-- `app.dreamdash.org`: authenticated SaaS application; source is `DreamLimited/dreamdash-app`.
+- `app.dreamdash.org`: authenticated SaaS application; source is `DreamLimited/dream-dash`.
 - `api.dreamdash.org`: programmatic API.
 - `dreamlimited.net`: United Dream Limited corporate HQ; do not duplicate corporate content here.
 

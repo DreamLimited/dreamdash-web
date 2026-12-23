@@ -3,7 +3,7 @@
 _Last verified: 2026-12-06._
 
 Dream Dash web is the public marketing site for the Dream Dash product at dreamdash.org.
-It is owned by United Dream Limited (DreamLimited); the authenticated app is in DreamLimited/dreamdash-app.
+It is owned by United Dream Limited (DreamLimited); the authenticated app is in DreamLimited/dream-dash.
 
 @AGENTS.md
 
