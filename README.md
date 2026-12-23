@@ -2,7 +2,7 @@
 
 Public marketing website for [Dream Dash](https://dreamdash.org), United Dream Limited's human-facing SaaS platform for opportunity intelligence, capture planning, proposal production, approvals, and delivery readiness.
 
-The authenticated application is maintained separately in [`DreamLimited/dreamdash-app`](https://github.com/DreamLimited/dreamdash-app) and is intended to run at `app.dreamdash.org`. The API remains at `api.dreamdash.org`.
+The authenticated application is maintained separately in [`DreamLimited/dream-dash`](https://git.developerdojo.org/DreamLimited/dream-dash) and is intended to run at `app.dreamdash.org`. The API remains at `api.dreamdash.org`.
 
 ## Local preview
 
